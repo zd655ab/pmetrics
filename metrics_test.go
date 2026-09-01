@@ -74,3 +74,20 @@ func TestBuildReport(t *testing.T) {
 		t.Fatal("expected bigrams")
 	}
 }
+
+func TestPromptFilesFiltersExtensions(t *testing.T) {
+	dir := t.TempDir()
+	files := map[string]string{"a.txt": "x", "b.md": "y", "c.prompt": "z", "d.json": "{}"}
+	for name, body := range files {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	paths, err := promptFiles(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(paths) != 3 {
+		t.Fatalf("paths = %v", paths)
+	}
+}
